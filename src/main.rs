@@ -53,3 +53,55 @@ async fn health_check() -> Json<HealthResponse> {
         version: String::from("1.0.0"),
     })
 }
+
+use tokio::net::TcpListener;
+
+use rust_meet::{
+    config::settings::Settings,
+    routes::create_routes,
+};
+
+#[tokio::main]
+async fn main() {
+
+    // Load application configuration
+    let settings = Settings::load();
+
+    // Create server address
+    let address = settings.address();
+
+    // Create application routes
+    let app = create_routes();
+
+    // Bind server to the configured address
+    let listener = TcpListener::bind(&address)
+        .await
+        .expect("Failed to bind server address");
+
+    // Print server information
+    println!("========================================");
+
+    println!("RustMeet Backend");
+
+    println!("Version: {}", env!("CARGO_PKG_VERSION"));
+
+    println!("Server: http://{}", address);
+
+    println!("========================================");
+
+    println!("Available APIs");
+
+    println!("GET  /");
+
+    println!("GET  /health");
+
+    println!("GET  /api/info");
+
+    println!("========================================");
+
+    // Start HTTP server
+    axum::serve(listener, app)
+        .await
+        .expect("Server failed to start");
+
+}
